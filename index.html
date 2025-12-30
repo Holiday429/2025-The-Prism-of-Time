@@ -1,0 +1,2009 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="bg-[#050505]">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>時間的棱鏡：2025 | HOLIDAY</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/alpinejs" defer></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;400;600&family=Inter:wght@300;400;600&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      /* --- 基础设定 --- */
+      body {
+        font-family: "Noto Serif TC", serif;
+        background-color: #050505;
+        color: #e0e0e0;
+        overflow: hidden;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .sans {
+        font-family: "Inter", sans-serif;
+      }
+
+      .serif {
+        font-family: "Noto Serif TC", serif;
+      }
+
+      .gold-text {
+        color: #d4af37;
+      }
+
+      .vertical-rl {
+        writing-mode: vertical-rl;
+        text-orientation: upright;
+        letter-spacing: 0.2em;
+      }
+
+      /* 隐藏滚动条 */
+      .no-scrollbar::-webkit-scrollbar {
+        display: none;
+      }
+
+      .no-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+      }
+
+      /* 自定义滚动条 */
+      .custom-scrollbar::-webkit-scrollbar {
+        width: 4px;
+      }
+
+      .custom-scrollbar::-webkit-scrollbar-track {
+        background: #0a0a0a;
+      }
+
+      .custom-scrollbar::-webkit-scrollbar-thumb {
+        background: #333;
+        border-radius: 2px;
+      }
+
+      .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+        background: #d4af37;
+      }
+
+      /* --- 动画 --- */
+      @keyframes prismPulse {
+        0%,
+        100% {
+          box-shadow: 0 0 20px rgba(255, 255, 255, 0.05),
+            inset 0 0 10px rgba(212, 175, 55, 0.05);
+          transform: rotate(45deg) scale(1);
+        }
+
+        50% {
+          box-shadow: 0 0 40px rgba(255, 255, 255, 0.15),
+            inset 0 0 30px rgba(212, 175, 55, 0.1);
+          transform: rotate(45deg) scale(1.02);
+        }
+      }
+
+      @keyframes typeReveal {
+        from {
+          opacity: 0;
+          transform: translateY(15px);
+          filter: blur(2px);
+        }
+
+        to {
+          opacity: 1;
+          transform: translateY(0);
+          filter: blur(0);
+        }
+      }
+
+      .math-step {
+        opacity: 0;
+        animation: typeReveal 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+      }
+
+      @keyframes float {
+        0%,
+        100% {
+          transform: translateY(0px);
+        }
+
+        50% {
+          transform: translateY(-10px);
+        }
+      }
+
+      .galaxy-float {
+        animation: float 8s ease-in-out infinite;
+      }
+
+      /* 转场动画 */
+      @keyframes prismRefract {
+        0% {
+          opacity: 0;
+          background: linear-gradient(
+            to right,
+            transparent 49.9%,
+            #d4af37 50%,
+            transparent 50.1%
+          );
+          transform: scaleX(0);
+          filter: blur(0px) brightness(1);
+        }
+
+        25% {
+          opacity: 1;
+          background: linear-gradient(
+            to right,
+            transparent 48%,
+            #d4af37 50%,
+            transparent 52%
+          );
+          transform: scaleX(1);
+          filter: blur(4px) brightness(2.5);
+        }
+
+        60% {
+          opacity: 1;
+          background: radial-gradient(
+            ellipse at center,
+            rgba(212, 175, 55, 0.8) 0%,
+            rgba(212, 175, 55, 0.2) 40%,
+            transparent 70%
+          );
+          transform: scaleX(2.5);
+          filter: blur(15px) brightness(1.5);
+        }
+
+        100% {
+          opacity: 0;
+          transform: scaleX(4) scaleY(1.5);
+          filter: blur(40px) brightness(1);
+        }
+      }
+
+      .prism-transition-layer {
+        pointer-events: none;
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        background: transparent;
+        opacity: 0;
+        mix-blend-mode: screen;
+      }
+
+      .animating-transition {
+        animation: prismRefract 2s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+      }
+
+      /* Flip Transition */
+      @keyframes flipOut {
+        0% {
+          transform: perspective(1000px) rotateY(0deg);
+          opacity: 1;
+        }
+
+        100% {
+          transform: perspective(1000px) rotateY(90deg);
+          opacity: 0;
+        }
+      }
+
+      @keyframes flipIn {
+        0% {
+          transform: perspective(1000px) rotateY(-90deg);
+          opacity: 0;
+        }
+
+        100% {
+          transform: perspective(1000px) rotateY(0deg);
+          opacity: 1;
+        }
+      }
+
+      .flipping-out {
+        animation: flipOut 0.4s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+      }
+
+      .flipping-in {
+        animation: flipIn 0.4s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+      }
+
+      /* 组件样式 */
+      .prism-core {
+        width: 140px;
+        height: 140px;
+        background: linear-gradient(
+          135deg,
+          rgba(255, 255, 255, 0.03),
+          rgba(0, 0, 0, 0.2)
+        );
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        transform: rotate(45deg);
+        animation: prismPulse 5s infinite ease-in-out;
+        transition: all 0.5s;
+        cursor: pointer;
+      }
+
+      .prism-core:hover {
+        border-color: #d4af37;
+        background: rgba(212, 175, 55, 0.05);
+        box-shadow: 0 0 30px rgba(212, 175, 55, 0.2);
+      }
+
+      /* 几何图形 */
+      .geo-shape {
+        stroke-dasharray: 1000;
+        stroke-dashoffset: 1000;
+        transition: all 1.2s cubic-bezier(0.19, 1, 0.22, 1);
+        opacity: 0.4;
+      }
+
+      .zone-card:hover .geo-shape {
+        stroke-dashoffset: 0;
+        opacity: 1;
+        filter: drop-shadow(0 0 8px currentColor);
+      }
+
+      /* --- 侧边栏交互逻辑 --- */
+      .sidebar-wrapper {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        z-index: 50;
+        width: 6rem;
+        transition: width 0.1s ease;
+      }
+
+      .sidebar-wrapper:hover {
+        width: calc(6rem + 400px);
+      }
+
+      .trigger-bar {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        width: 6rem;
+        z-index: 60;
+        background-color: #050505;
+        transition: transform 0.4s ease, opacity 0.3s ease;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .content-panel {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        width: 400px;
+        background-color: rgba(8, 8, 8, 0.85);
+        backdrop-filter: blur(64px);
+        transition: transform 0.5s cubic-bezier(0.19, 1, 0.22, 1);
+        z-index: 55;
+      }
+
+      /* 左侧逻辑 */
+      .sidebar-wrapper.left-side {
+        left: 0;
+      }
+
+      .sidebar-wrapper.left-side:hover .trigger-bar {
+        transform: translateX(-100%);
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .sidebar-wrapper.left-side .content-panel {
+        left: 0;
+        transform: translateX(-100%);
+        border-right: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      .sidebar-wrapper.left-side:hover .content-panel {
+        transform: translateX(0);
+      }
+
+      /* 右侧逻辑 */
+      .sidebar-wrapper.right-side {
+        right: 0;
+      }
+
+      .sidebar-wrapper.right-side:hover .trigger-bar {
+        transform: translateX(100%);
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .sidebar-wrapper.right-side .content-panel {
+        right: 0;
+        transform: translateX(100%);
+        border-left: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      .sidebar-wrapper.right-side:hover .content-panel {
+        transform: translateX(0);
+      }
+
+      /* 列表项 */
+      .wish-item {
+        width: 100%;
+        text-align: center;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        padding: 7px 0;
+        font-size: 13px;
+        letter-spacing: 0.3em;
+        color: #888;
+        transition: all 0.4s ease;
+        font-weight: 400;
+      }
+
+      .wish-item:hover {
+        color: #d4af37;
+        transform: scale(1.05);
+        border-color: #d4af37;
+        font-weight: 600;
+        text-shadow: 0 0 10px rgba(212, 175, 55, 0.3);
+      }
+
+      .slice-item-wrapper {
+        transition: all 0.3s ease;
+        border-left: 2px solid transparent;
+      }
+
+      .slice-item-wrapper:hover {
+        background: rgba(212, 175, 55, 0.05);
+      }
+
+      .slice-item-wrapper.active {
+        background: rgba(212, 175, 55, 0.08);
+        border-left: 2px solid #d4af37;
+      }
+
+      .slice-item-wrapper.active .label-text {
+        color: #d4af37;
+        font-weight: bold;
+      }
+
+      .slice-item-wrapper.active .value-text {
+        color: #fff;
+      }
+
+      /* 二级详情面板 */
+      .detail-panel {
+        position: absolute;
+        top: 0;
+        right: 400px;
+        width: 0;
+        height: 100%;
+        background: rgba(10, 10, 10, 0.95);
+        backdrop-filter: blur(40px);
+        border-right: 0px solid rgba(255, 255, 255, 0.1);
+        border-left: 0px solid rgba(255, 255, 255, 0.05);
+        overflow: hidden;
+        transition: width 0.4s cubic-bezier(0.19, 1, 0.22, 1);
+        z-index: 40;
+        box-shadow: none;
+      }
+
+      .detail-panel.open {
+        width: 400px;
+        border-right: 1px solid rgba(255, 255, 255, 0.1);
+        border-left: 1px solid rgba(255, 255, 255, 0.05);
+        box-shadow: -20px 0 50px rgba(0, 0, 0, 0.8);
+      }
+
+      /* 详情页文本排版 & 安全距离 */
+      .story-text p {
+        margin-bottom: 2.5em;
+        line-height: 2.2;
+      }
+
+      /* 修改：Detail 区域 padding-top 0 (原 120px) */
+      .detail-safe-area {
+        padding-top: 0;
+        padding-bottom: 20vh;
+      }
+
+      /* 按钮发光效果 */
+      .glow-button:hover {
+        box-shadow: 0 0 15px rgba(212, 175, 55, 0.3),
+          inset 0 0 10px rgba(212, 175, 55, 0.1);
+        text-shadow: 0 0 5px rgba(212, 175, 55, 0.5);
+      }
+    </style>
+  </head>
+
+  <body x-data="app()" x-init="init()" class="bg-[#050505] text-[#e0e0e0]">
+    <div
+      class="prism-transition-layer"
+      :class="isTransitioning ? 'animating-transition' : ''"
+    ></div>
+
+    <div
+      x-show="scene === 'intro'"
+      class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black"
+    >
+      <div
+        x-show="!videoPlaying && !videoEnded"
+        class="relative z-50 animate-fade-in flex flex-col items-center gap-12"
+      >
+        <div @click="startPrism()" class="prism-core group">
+          <div class="transform -rotate-45 flex flex-col items-center">
+            <i
+              data-lucide="triangle"
+              class="w-8 h-8 text-white/40 group-hover:text-[#D4AF37] transition-colors stroke-[1px]"
+            ></i>
+          </div>
+        </div>
+        <div
+          class="flex flex-col items-center gap-3 opacity-60 group-hover:opacity-100 transition-opacity"
+        >
+          <span class="text-sm tracking-[0.5em] serif text-white"
+            >初始化棱鏡</span
+          >
+          <span class="text-[10px] tracking-[0.3em] sans text-[#D4AF37]"
+            >INITIALIZE PRISM</span
+          >
+        </div>
+      </div>
+
+      <div
+        x-show="videoPlaying"
+        class="absolute inset-0 z-40 bg-black transition-opacity duration-1000"
+        :class="videoEnded ? 'opacity-0 pointer-events-none' : 'opacity-100'"
+      >
+        <video
+          x-ref="introVideo"
+          class="w-full h-full object-cover opacity-90"
+          playsinline
+          muted
+          @ended="handleVideoEnd()"
+          src="Video/Exhibition entrance video.mp4"
+        ></video>
+      </div>
+
+      <div
+        x-show="introSequenceStarted"
+        class="absolute top-[15%] z-30 flex flex-col items-center text-center w-full"
+      >
+        <h1
+          x-show="introSequenceStarted"
+          x-transition:enter="transition ease-out duration-1000 delay-300"
+          x-transition:enter-start="opacity-0 translate-y-8"
+          x-transition:enter-end="opacity-100 translate-y-0"
+          class="text-6xl md:text-8xl font-thin tracking-[0.2em] mb-4 text-white drop-shadow-2xl serif"
+        >
+          時間的棱鏡
+        </h1>
+        <p
+          x-show="introSequenceStarted"
+          x-transition:enter="transition ease-out duration-1000 delay-500"
+          x-transition:enter-start="opacity-0"
+          x-transition:enter-end="opacity-60"
+          class="text-xs tracking-[0.8em] text-[#888] sans font-light mb-16"
+        >
+          THE PRISM OF TIME: 2025
+        </p>
+
+        <div
+          class="space-y-4 font-mono text-sm md:text-base tracking-widest text-gray-500 flex flex-col items-center mix-blend-screen min-h-[220px]"
+        >
+          <template x-for="(line, index) in mathLines" :key="index">
+            <div
+              x-show="mathStep >= index"
+              class="math-step"
+              :class="[index === 0 ? 'text-[#D4AF37] text-xl' : '', index === mathLines.length - 2 ? 'text-white pt-6 serif tracking-[0.2em] text-lg mt-2 border-t border-white/10' : '', index === mathLines.length - 1 ? 'text-[#888] text-xs pt-4' : '']"
+              x-text="line"
+            ></div>
+          </template>
+        </div>
+      </div>
+
+      <div
+        x-show="mathStep >= mathLines.length"
+        x-transition:enter="transition ease-out duration-1000"
+        x-transition:enter-start="opacity-0 translate-y-4"
+        x-transition:enter-end="opacity-100 translate-y-0"
+        class="absolute bottom-[15%] z-50"
+      >
+        <button
+          @click="triggerEnterTransition()"
+          class="glow-button px-10 py-3 border border-white/40 text-white text-[10px] tracking-[0.3em] hover:text-[#D4AF37] hover:border-[#D4AF37] transition-all duration-300 bg-transparent sans outline-none cursor-pointer"
+        >
+          領取時光票根 | EXPLORE
+        </button>
+      </div>
+    </div>
+
+    <div
+      x-show="scene === 'gallery'"
+      x-cloak
+      x-transition:enter="transition ease-out duration-1000 delay-500"
+      x-transition:enter-start="opacity-0 scale-105"
+      x-transition:enter-end="opacity-100 scale-100"
+      class="relative w-full h-screen bg-[#050505] overflow-hidden"
+    >
+      <header
+        class="absolute top-0 left-0 w-full p-10 z-[60] flex justify-between items-center mix-blend-difference pointer-events-none"
+      >
+        <button
+          @click="goHome()"
+          class="pointer-events-auto text-[10px] tracking-[0.2em] text-white/50 hover:text-white transition-colors flex items-center gap-2 pl-24"
+        >
+          <i data-lucide="arrow-left" class="w-3 h-3"></i> HOME
+        </button>
+        <div class="text-[10px] tracking-[0.2em] text-white/30 sans">
+          2025 ANNUAL EXHIBITION
+        </div>
+      </header>
+
+      <div class="sidebar-wrapper left-side">
+        <div
+          class="trigger-bar border-r border-transparent hover:border-white/5"
+        >
+          <i data-lucide="triangle" class="w-5 h-5 text-[#D4AF37] mb-6"></i>
+          <span
+            class="text-[10px] tracking-[0.5em] text-white/80 vertical-rl font-bold"
+            >願力幾何</span
+          >
+        </div>
+        <div
+          class="content-panel flex flex-col justify-center py-20 px-12 shadow-[20px_0_40px_rgba(0,0,0,0.5)]"
+        >
+          <h3
+            class="text-2xl gold-text tracking-[0.4em] text-center mb-16 serif font-light"
+          >
+            願力幾何
+          </h3>
+          <div
+            class="flex flex-col items-center w-full transform scale-100 gap-0"
+          >
+            <div class="wish-item w-full">讓執行力對得起創造性</div>
+            <div class="wish-item w-[90%]">多元發展且保持專注</div>
+            <div class="wish-item w-[80%]">對世界和人都敞開</div>
+            <div class="wish-item w-[70%]">關注自己的感受</div>
+            <div class="wish-item w-[60%]">給予積極回應</div>
+            <div class="wish-item w-[50%]">自信地表達</div>
+            <div class="wish-item w-[40%]">持續學習</div>
+            <div class="wish-item w-[30%]">生命力</div>
+            <div class="wish-item w-[20%]">隨性</div>
+            <div class="wish-item w-[10%] border-none">勇</div>
+          </div>
+        </div>
+      </div>
+
+      <div
+        class="sidebar-wrapper right-side"
+        @mouseenter="hoveringSidebar = true"
+        @mouseleave="hoveringSidebar = false; activeSlice = null"
+      >
+        <div
+          class="trigger-bar border-l border-transparent hover:border-white/5"
+        >
+          <i
+            data-lucide="gallery-vertical-end"
+            class="w-5 h-5 text-[#D4AF37] mb-6"
+          ></i>
+          <span
+            class="text-[10px] tracking-[0.5em] text-white/80 vertical-rl font-bold"
+            >年度切片</span
+          >
+        </div>
+
+        <div
+          class="content-panel flex flex-col shadow-[-20px_0_40px_rgba(0,0,0,0.5)]"
+        >
+          <div
+            class="p-10 border-b border-white/10 flex justify-between items-end shrink-0"
+          >
+            <div>
+              <h3 class="text-xl text-white tracking-[0.3em] serif">
+                年度切片
+              </h3>
+              <p class="text-[9px] text-gray-500 tracking-[0.3em] mt-2 sans">
+                ANNUAL SLICES
+              </p>
+            </div>
+            <button
+              @click="enterCurator()"
+              class="text-[10px] text-white/90 hover:text-[#D4AF37] tracking-[0.2em] flex items-center gap-2 transition-colors px-2 py-1 mr-10"
+            >
+              <i data-lucide="user" class="w-3 h-3"></i> 策展人
+            </button>
+          </div>
+
+          <div
+            class="flex-1 overflow-y-auto custom-scrollbar px-10 pt-4 pb-10 space-y-4"
+          >
+            <template x-for="slice in slices" :key="slice.label">
+              <div
+                class="slice-item-wrapper p-4 cursor-pointer"
+                :class="activeSlice === slice ? 'active' : ''"
+                @mouseenter="activeSlice = slice"
+              >
+                <div
+                  class="text-[9px] text-[#555] label-text uppercase tracking-[0.2em] sans mb-2"
+                  x-text="slice.label"
+                ></div>
+                <div
+                  class="text-lg text-gray-300 tracking-widest font-light value-text"
+                  x-html="slice.value"
+                ></div>
+              </div>
+            </template>
+          </div>
+        </div>
+
+        <div
+          class="detail-panel flex flex-col justify-center items-center no-scrollbar"
+          :class="activeSlice ? 'open' : ''"
+        >
+          <template
+            x-if="activeSlice && activeSlice.type === 'image-staggered'"
+          >
+            <div
+              class="w-full h-full flex flex-col justify-center items-center p-8 gap-12"
+            >
+              <div
+                class="text-[#D4AF37] text-xs tracking-widest text-center mb-2 uppercase"
+                x-text="activeSlice.label"
+              ></div>
+              <div class="w-full flex flex-col items-center gap-12">
+                <template x-for="(img, idx) in activeSlice.images">
+                  <img
+                    :src="img"
+                    class="border border-[#D4AF37]/30 shadow-2xl object-contain max-h-[30vh] w-auto transition-all duration-500 hover:scale-105"
+                    :class="idx % 2 === 0 ? 'self-start ml-8' : 'self-end mr-8'"
+                  />
+                </template>
+              </div>
+            </div>
+          </template>
+
+          <template
+            x-if="activeSlice && activeSlice.type === 'image-vertical-two'"
+          >
+            <div
+              class="w-full h-full flex flex-col justify-center items-center p-8 gap-8"
+            >
+              <div
+                class="text-[#D4AF37] text-xs tracking-widest text-center mb-2 uppercase"
+                x-text="activeSlice.label"
+              ></div>
+              <div class="flex flex-col gap-8 w-full px-8 items-center">
+                <template x-for="img in activeSlice.images">
+                  <img
+                    :src="img"
+                    class="border border-[#D4AF37]/30 shadow-2xl object-cover h-48 w-full transition-all duration-500 hover:scale-105"
+                  />
+                </template>
+              </div>
+            </div>
+          </template>
+
+          <template x-if="activeSlice && activeSlice.type === 'image'">
+            <div
+              class="w-full h-full flex flex-col justify-center items-center gap-4 p-8"
+            >
+              <div
+                class="text-[#D4AF37] text-xs tracking-widest text-center mb-2 uppercase"
+                x-text="activeSlice.label"
+              ></div>
+              <img
+                :src="activeSlice.images[0]"
+                class="border border-[#D4AF37]/30 shadow-2xl object-contain max-h-[70%] w-auto"
+              />
+            </div>
+          </template>
+
+          <template x-if="activeSlice && activeSlice.type === 'video'">
+            <div
+              class="w-full h-full flex flex-col justify-center items-center gap-4 p-8"
+            >
+              <div
+                class="text-[#D4AF37] text-xs tracking-widest text-center mb-2 uppercase"
+                x-text="activeSlice.label"
+              ></div>
+              <div
+                class="relative w-full aspect-[9/16] border border-[#D4AF37]/30 bg-black flex justify-center items-center group"
+              >
+                <video
+                  x-ref="sliceVideo"
+                  :src="activeSlice.video"
+                  class="w-full h-full object-cover opacity-80"
+                  loop
+                  playsinline
+                ></video>
+                <button
+                  @click="$refs.sliceVideo.paused ? $refs.sliceVideo.play() : $refs.sliceVideo.pause()"
+                  class="absolute inset-0 z-50 flex items-center justify-center bg-transparent cursor-pointer"
+                >
+                  <i
+                    data-lucide="play"
+                    class="w-16 h-16 text-[#D4AF37] fill-current drop-shadow-lg transition-all hover:scale-110"
+                    :class="$refs.sliceVideo && !$refs.sliceVideo.paused ? 'opacity-0 hover:opacity-100' : 'opacity-100'"
+                  ></i>
+                </button>
+              </div>
+              <div
+                class="text-[10px] text-white tracking-widest -mt-2 z-20 drop-shadow-md"
+              >
+                点击视频查看 App 运行效果
+              </div>
+            </div>
+          </template>
+
+          <template x-if="activeSlice && activeSlice.type === 'music'">
+            <div
+              class="flex flex-col items-center gap-8 p-8 text-center w-full"
+            >
+              <div
+                class="w-64 h-64 rounded-full bg-[#111] border border-[#333] flex items-center justify-center relative shadow-2xl"
+                :class="(currentAudio === activeSlice.audio && audioPlaying) ? 'animate-[spin_4s_linear_infinite]' : ''"
+              >
+                <div
+                  class="absolute inset-2 rounded-full border border-white/5"
+                ></div>
+                <div
+                  class="absolute inset-4 rounded-full border border-white/5"
+                ></div>
+                <div
+                  class="absolute inset-8 rounded-full border border-white/5"
+                ></div>
+                <div
+                  class="absolute inset-12 rounded-full border border-white/5"
+                ></div>
+                <div
+                  class="w-24 h-24 rounded-full bg-[#D4AF37] flex items-center justify-center z-10 shadow-inner"
+                >
+                  <div class="w-2 h-2 bg-black rounded-full"></div>
+                </div>
+              </div>
+              <div class="space-y-2">
+                <div class="text-[#D4AF37] text-xs tracking-widest">
+                  NOW PLAYING
+                </div>
+                <div
+                  class="text-white text-lg tracking-wider font-light"
+                  x-text="activeSlice.value"
+                ></div>
+              </div>
+              <button
+                @click="toggleAudio(activeSlice.audio)"
+                class="w-16 h-16 rounded-full bg-[#D4AF37] text-black flex items-center justify-center hover:scale-110 transition-transform"
+              >
+                <i
+                  :data-lucide="currentAudio === activeSlice.audio && audioPlaying ? 'pause' : 'play'"
+                  class="w-6 h-6 fill-current"
+                ></i>
+              </button>
+            </div>
+          </template>
+
+          <template x-if="activeSlice && activeSlice.type === 'podcast'">
+            <div
+              class="flex flex-col items-center gap-8 p-8 text-center w-full"
+            >
+              <div
+                class="w-64 h-64 border border-[#D4AF37]/30 flex items-center justify-center shadow-2xl bg-black overflow-hidden"
+              >
+                <template x-if="activeSlice.images">
+                  <img
+                    :src="activeSlice.images[0]"
+                    class="w-full h-full object-cover opacity-90"
+                  />
+                </template>
+              </div>
+              <div class="space-y-2 max-w-[80%]">
+                <div class="text-[#D4AF37] text-xs tracking-widest">
+                  PODCAST EP.1
+                </div>
+                <div
+                  class="text-white text-sm tracking-wider font-light leading-relaxed"
+                  x-text="activeSlice.value"
+                ></div>
+              </div>
+              <button
+                @click="toggleAudio(activeSlice.audio)"
+                class="w-16 h-16 rounded-full bg-[#D4AF37] text-black flex items-center justify-center hover:scale-110 transition-transform"
+              >
+                <i
+                  :data-lucide="currentAudio === activeSlice.audio && audioPlaying ? 'pause' : 'play'"
+                  class="w-6 h-6 fill-current"
+                ></i>
+              </button>
+            </div>
+          </template>
+
+          <template x-if="activeSlice && activeSlice.type === 'life-track'">
+            <div
+              class="w-full h-full flex flex-col justify-center items-center p-8 gap-4 overflow-hidden"
+            >
+              <div
+                class="text-center text-xs text-[#D4AF37] tracking-[0.3em] mb-2"
+              >
+                TRAJECTORY
+              </div>
+              <div class="flex flex-col gap-4 w-full h-full justify-center">
+                <template x-for="track in lifeTracks" :key="track.city">
+                  <div
+                    class="relative group/city flex items-center gap-4 h-[20%]"
+                  >
+                    <div
+                      class="w-1/3 text-right text-[10px] text-gray-500 uppercase tracking-widest"
+                      x-text="track.city"
+                    ></div>
+                    <div class="w-2/3 h-full">
+                      <img
+                        :src="track.img"
+                        class="h-full w-full object-cover border border-white/10 opacity-70 group-hover/city:opacity-100 group-hover/city:border-[#D4AF37] transition-all grayscale group-hover/city:grayscale-0"
+                      />
+                    </div>
+                  </div>
+                </template>
+              </div>
+            </div>
+          </template>
+
+          <template x-if="activeSlice && activeSlice.type === 'text'">
+            <div class="flex items-center justify-center h-full p-10">
+              <div
+                class="text-4xl text-[#D4AF37] font-thin tracking-widest text-center"
+                x-text="activeSlice.value"
+              ></div>
+            </div>
+          </template>
+        </div>
+      </div>
+
+      <main
+        class="w-full h-full relative z-10 transition-all duration-700 pointer-events-none md:pointer-events-auto"
+        :class="hoveringSidebar ? 'blur-sm opacity-30 scale-95' : 'blur-0 opacity-100 scale-100'"
+      >
+        <div
+          @click="openDetail('flow')"
+          class="zone-card absolute top-[15%] left-[15%] cursor-pointer galaxy-float group pointer-events-auto"
+        >
+          <div class="relative p-12 flex items-center">
+            <svg
+              class="absolute inset-0 w-full h-full text-white/10 group-hover:text-[#4facfe]/30 transition-colors"
+              viewBox="0 0 200 200"
+            >
+              <path
+                d="M20,100 L180,20 L180,180 Z"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1"
+                class="geo-shape text-[#4facfe]"
+              />
+            </svg>
+            <div
+              class="vertical-rl text-xs tracking-[0.4em] text-gray-500 group-hover:text-[#4facfe] transition-colors mr-6 h-[180px] flex flex-col justify-center"
+            >
+              在地图褶皱处呼吸
+            </div>
+            <h2
+              class="vertical-rl text-6xl font-light text-white tracking-[0.3em] group-hover:text-[#4facfe] transition-colors relative z-10 h-[180px]"
+            >
+              流動
+            </h2>
+            <div class="ml-8 h-[180px] flex flex-col justify-center">
+              <p
+                class="text-xs text-gray-500 tracking-[0.3em] sans group-hover:text-white transition-colors vertical-rl opacity-60"
+              >
+                THE POETICS OF MIGRATION
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div
+          @click="openDetail('relationship')"
+          class="zone-card absolute bottom-[18%] right-[18%] cursor-pointer galaxy-float group pointer-events-auto"
+          style="animation-delay: 2s"
+        >
+          <div class="relative p-12 flex flex-row-reverse items-center">
+            <svg
+              class="absolute inset-0 w-full h-full text-white/10 group-hover:text-[#cc2b5e]/30 transition-colors"
+              viewBox="0 0 200 200"
+            >
+              <circle
+                cx="100"
+                cy="100"
+                r="80"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1"
+                class="geo-shape text-[#cc2b5e]"
+              />
+            </svg>
+            <div
+              class="vertical-rl text-xs tracking-[0.4em] text-gray-500 group-hover:text-[#cc2b5e] transition-colors ml-6 h-[180px] flex flex-col justify-center"
+            >
+              他者，自我的镜子
+            </div>
+            <h2
+              class="vertical-rl text-6xl font-light text-white tracking-[0.3em] group-hover:text-[#cc2b5e] transition-colors relative z-10 h-[180px]"
+            >
+              關係
+            </h2>
+            <div class="mr-8 h-[180px] flex flex-col justify-center items-end">
+              <p
+                class="text-xs text-gray-500 tracking-[0.3em] sans group-hover:text-white transition-colors vertical-rl opacity-60"
+              >
+                THE TOPOLOGY OF ENCOUNTERS
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div
+          @click="openDetail('fallacy')"
+          class="zone-card absolute top-[20%] right-[35%] cursor-pointer galaxy-float group pointer-events-auto"
+          style="animation-delay: 4s"
+        >
+          <div class="relative p-12 flex items-center">
+            <svg
+              class="absolute inset-0 w-full h-full text-white/10 group-hover:text-[#734b6d]/30 transition-colors"
+              viewBox="0 0 200 200"
+            >
+              <rect
+                x="40"
+                y="40"
+                width="120"
+                height="120"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1"
+                class="geo-shape text-[#734b6d]"
+                transform="rotate(45 100 100)"
+              />
+            </svg>
+            <div
+              class="vertical-rl text-xs tracking-[0.4em] text-gray-500 group-hover:text-[#734b6d] transition-colors mr-6 h-[180px] flex flex-col justify-center"
+            >
+              真理的模糊地带
+            </div>
+            <h2
+              class="vertical-rl text-6xl font-light text-white tracking-[0.3em] group-hover:text-[#734b6d] transition-colors relative z-10 h-[180px]"
+            >
+              謬論
+            </h2>
+            <div class="ml-8 h-[180px] flex flex-col justify-center">
+              <p
+                class="text-xs text-gray-500 tracking-[0.3em] sans group-hover:text-white transition-colors vertical-rl opacity-60"
+              >
+                THE TENSION FIELD
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div
+          @click="openDetail('mirage')"
+          class="zone-card absolute bottom-[22%] left-[28%] cursor-pointer galaxy-float group pointer-events-auto"
+          style="animation-delay: 6s"
+        >
+          <div class="relative p-12 flex flex-row-reverse items-center">
+            <svg
+              class="absolute inset-0 w-full h-full text-white/10 group-hover:text-[#4facfe]/30 transition-colors"
+              viewBox="0 0 200 200"
+            >
+              <polygon
+                points="100,20 170,60 170,140 100,180 30,140 30,60"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1"
+                class="geo-shape text-indigo-400"
+              />
+            </svg>
+            <div
+              class="vertical-rl text-xs tracking-[0.4em] text-gray-500 group-hover:text-indigo-400 transition-colors ml-6 h-[180px] flex flex-col justify-center"
+            >
+              未被驯服的想象
+            </div>
+            <h2
+              class="vertical-rl text-6xl font-light text-white tracking-[0.3em] group-hover:text-indigo-400 transition-colors relative z-10 h-[180px]"
+            >
+              幻境
+            </h2>
+            <div class="mr-8 h-[180px] flex flex-col justify-center items-end">
+              <p
+                class="text-xs text-gray-500 tracking-[0.3em] sans group-hover:text-white transition-colors vertical-rl opacity-60"
+              >
+                UNTAMED IMAGINATION
+              </p>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <div
+      x-show="scene === 'detail'"
+      x-cloak
+      class="fixed inset-0 z-[60] bg-[#050505] flex flex-col md:flex-row"
+      x-transition:enter="transition ease-[0.22,1,0.36,1] duration-1000"
+      x-transition:enter-start="opacity-0 translate-y-20"
+      x-transition:enter-end="opacity-100 translate-y-0"
+    >
+      <button
+        @click="backToGallery()"
+        class="absolute top-8 right-8 z-[70] text-white/30 hover:text-white transition-colors group"
+      >
+        <span
+          class="text-[9px] tracking-widest mr-2 opacity-0 group-hover:opacity-100 transition-opacity"
+          >CLOSE</span
+        >
+        <i data-lucide="x" class="w-8 h-8 font-thin inline-block"></i>
+      </button>
+
+      <div
+        class="w-full md:w-[35%] h-full p-16 md:p-24 border-r border-white/5 flex flex-col justify-center relative z-20 shrink-0 bg-[#080808]"
+      >
+        <template x-if="activeZoneData">
+          <div>
+            <h2
+              class="text-5xl md:text-7xl font-light mb-2 text-white tracking-[0.1em] serif"
+              x-html="activeZoneData.subTitleDisplay"
+            ></h2>
+            <div
+              class="text-sm tracking-[0.2em] mb-8 sans font-bold opacity-80"
+              :class="activeZoneData.colorClass"
+              x-text="activeZoneData.engIntro"
+            ></div>
+            <div class="w-12 h-[1px] bg-white/20 mb-12"></div>
+            <p
+              class="text-xl text-gray-300 leading-loose font-light mb-8 serif tracking-wider"
+              x-text="activeZoneData.intro"
+            ></p>
+            <p
+              class="text-xs text-gray-500 leading-relaxed sans font-light tracking-wide italic"
+              x-text="activeZoneData.engDetailIntro"
+            ></p>
+          </div>
+        </template>
+      </div>
+
+      <div
+        class="flex-1 h-full overflow-y-auto custom-scrollbar bg-[#050505] scroll-snap-type-y-mandatory"
+        x-ref="detailContainer"
+        style="scroll-snap-type: y mandatory"
+      >
+        <div
+          class="max-w-3xl mx-auto detail-safe-area"
+          :class="{'flipping-out': isFlippingOut, 'flipping-in': isFlippingIn}"
+        >
+          <div
+            x-show="expandedStory === null"
+            x-ref="outlineHeader"
+            class="text-[10px] tracking-[0.3em] text-[#D4AF37] mb-16 border-b border-white/10 pb-4 sticky top-0 bg-[#050505] z-40 pt-8 md:pt-16 px-12 md:px-24"
+          >
+            目錄 OUTLINE
+          </div>
+
+          <template x-if="activeZoneData">
+            <template
+              x-for="(story, index) in activeZoneData.content"
+              :key="story.id"
+            >
+              <div
+                class="pb-4 mb-4 group/story last:mb-0 px-12 md:px-24 scroll-snap-align-start"
+                x-show="expandedStory === null || expandedStory === story.id"
+                :id="`story-${story.id}`"
+                :class="(index === 0 && expandedStory === null) ? 'mt-8' : ''"
+                style="scroll-snap-align: start; scroll-margin-top: 120px"
+              >
+                <div
+                  @click="toggleStory(story.id)"
+                  class="flex items-baseline gap-4 cursor-pointer hover:pl-2 transition-all duration-300 py-4"
+                  :class="expandedStory === story.id ? 'sticky top-0 z-50 bg-[#050505] border-b border-white/10 pt-0 md:pt-[30px]' : ''"
+                >
+                  <span
+                    class="text-xs font-mono text-gray-600"
+                    x-text="`0${index + 1}`"
+                  ></span>
+                  <h3
+                    class="text-2xl text-white font-light serif tracking-widest group-hover/story:text-[#D4AF37] transition-colors"
+                    x-text="story.title"
+                  ></h3>
+                  <i
+                    :data-lucide="expandedStory === story.id ? 'minus' : 'plus'"
+                    class="w-4 h-4 ml-auto text-gray-700"
+                  ></i>
+                </div>
+
+                <div
+                  x-show="expandedStory === story.id"
+                  x-collapse
+                  class="pt-12 pb-40 pl-8 story-text"
+                >
+                  <template x-if="story.video">
+                    <video
+                      :src="story.video"
+                      controls
+                      class="w-full border border-white/10 mb-8"
+                    ></video>
+                  </template>
+
+                  <template
+                    x-if="story.text && story.type !== 'minddrop' && story.type !== 'music-story'"
+                  >
+                    <div
+                      class="text-gray-400 font-light leading-relaxed whitespace-pre-line serif text-base mb-10"
+                      x-html="story.text"
+                    ></div>
+                  </template>
+
+                  <template x-if="story.blocks">
+                    <template x-for="block in story.blocks">
+                      <div class="mb-6">
+                        <template x-if="block.type === 'text'">
+                          <div
+                            class="text-gray-400 font-light leading-relaxed whitespace-pre-line serif text-base"
+                            x-html="block.content"
+                          ></div>
+                        </template>
+                        <template x-if="block.type === 'image'">
+                          <div class="mb-4">
+                            <img
+                              :src="block.src"
+                              class="w-full border border-white/10 opacity-90"
+                            />
+                            <p
+                              x-show="block.caption"
+                              class="text-xs text-gray-600 mt-2 text-center tracking-widest"
+                              x-text="block.caption"
+                            ></p>
+                          </div>
+                        </template>
+                        <template x-if="block.type === 'grid'">
+                          <div class="grid grid-cols-2 gap-4">
+                            <img
+                              :src="block.images[0]"
+                              class="w-full border border-white/10 opacity-90"
+                            />
+                            <img
+                              :src="block.images[1]"
+                              class="w-full border border-white/10 opacity-90"
+                            />
+                          </div>
+                        </template>
+                      </div>
+                    </template>
+                  </template>
+
+                  <template x-if="story.type === 'minddrop'">
+                    <div class="flex flex-col gap-8">
+                      <img
+                        :src="story.images[0]"
+                        class="w-full border border-white/10 opacity-90"
+                      />
+                      <div
+                        class="text-gray-400 font-light leading-relaxed whitespace-pre-line serif text-base"
+                        x-html="story.text"
+                      ></div>
+                      <img
+                        :src="story.images[1]"
+                        class="w-full border border-white/10 opacity-90"
+                      />
+                    </div>
+                  </template>
+
+                  <template
+                    x-if="story.images && !story.blocks && story.type !== 'minddrop' && story.type !== 'music-story'"
+                  >
+                    <div
+                      class="grid gap-6"
+                      :class="story.images.length > 1 ? 'grid-cols-2' : 'grid-cols-1'"
+                    >
+                      <template x-for="img in story.images">
+                        <img
+                          :src="img"
+                          class="w-full border border-white/10 opacity-90"
+                        />
+                      </template>
+                    </div>
+                  </template>
+
+                  <template x-if="story.type === 'music-story'">
+                    <div class="bg-[#0a0a0a] p-0 flex flex-col gap-6 mt-4">
+                      <div class="flex items-center gap-6">
+                        <i
+                          data-lucide="disc"
+                          class="w-8 h-8 text-[#D4AF37] animate-spin"
+                        ></i>
+                      </div>
+
+                      <div
+                        class="text-gray-400 font-light leading-relaxed whitespace-pre-line serif text-base"
+                        x-html="story.text"
+                      ></div>
+
+                      <div
+                        class="border border-[#D4AF37]/50 p-8 mt-4 flex flex-col gap-8"
+                      >
+                        <div
+                          class="text-xs text-gray-400 font-light leading-relaxed whitespace-pre-line sans text-right italic"
+                          x-text="story.lyrics"
+                        ></div>
+
+                        <template x-if="story.spotifyLink">
+                          <button
+                            @click="window.open(story.spotifyLink, '_blank')"
+                            class="self-end px-6 py-3 border border-[#D4AF37] text-[#D4AF37] text-xs hover:bg-[#D4AF37] hover:text-black transition-colors uppercase tracking-widest"
+                          >
+                            Listen on Spotify
+                          </button>
+                        </template>
+                      </div>
+                    </div>
+                  </template>
+                </div>
+              </div>
+            </template>
+          </template>
+          <div class="h-[50vh]"></div>
+        </div>
+      </div>
+    </div>
+
+    <div
+      x-show="scene === 'curator'"
+      x-cloak
+      class="fixed inset-0 z-[60] bg-[#050505] flex flex-col md:flex-row"
+      x-transition:enter="transition ease-[0.22,1,0.36,1] duration-1000"
+      x-transition:enter-start="opacity-0 translate-y-10"
+      x-transition:enter-end="opacity-100 translate-y-0"
+    >
+      <button
+        @click="backToGallery()"
+        class="absolute top-8 right-8 z-[70] text-white/50 hover:text-white transition-colors"
+      >
+        <i data-lucide="x" class="w-8 h-8 font-light"></i>
+      </button>
+
+      <div
+        class="w-full md:w-[40%] h-full p-24 border-r border-white/5 bg-[#080808] flex flex-col justify-center items-center text-center z-20 shadow-2xl"
+      >
+        <div class="w-64 mb-12 relative group">
+          <div
+            class="absolute inset-0 border border-[#D4AF37]/30 transform translate-x-3 translate-y-3 transition-transform group-hover:translate-x-2 group-hover:translate-y-2"
+          ></div>
+          <img
+            src="Image/Curator.jpg"
+            class="w-full relative z-10 grayscale hover:grayscale-0 transition-all duration-700 aspect-[3/4] object-cover"
+          />
+        </div>
+        <h2 class="text-4xl gold-text tracking-[0.3em] font-light mb-10 serif">
+          HOLIDAY
+        </h2>
+        <div
+          class="space-y-6 text-base text-gray-300 leading-loose tracking-[0.2em] sans font-light"
+        >
+          <p>游牧式生活探索者</p>
+          <p>三分鐘熱度專家</p>
+          <p>野生攝影師</p>
+        </div>
+      </div>
+
+      <div
+        x-ref="curatorContainer"
+        class="flex-1 h-full bg-[#050505] relative overflow-y-auto custom-scrollbar p-8"
+        @mousedown="stopAutoScroll()"
+        @touchstart="stopAutoScroll()"
+        @wheel="stopAutoScroll()"
+      >
+        <div class="columns-2 md:columns-3 gap-8 space-y-8 pb-32">
+          <template x-for="photo in curatorPhotos" :key="photo">
+            <div class="break-inside-avoid relative group mb-8">
+              <img
+                :src="photo"
+                class="w-full border border-white/10 hover:border-[#D4AF37]/50 transition-colors opacity-80 group-hover:opacity-100 grayscale group-hover:grayscale-0 duration-500"
+              />
+            </div>
+          </template>
+        </div>
+      </div>
+    </div>
+
+    <audio
+      x-ref="audioPlayer"
+      @ended="audioPlaying = false; currentAudio = null"
+    ></audio>
+
+    <script>
+      function app() {
+        return {
+          scene: "intro",
+          introSequenceStarted: false,
+          videoPlaying: false,
+          videoEnded: false,
+          isTransitioning: false,
+          mathLines: [
+            "2025",
+            "= (20+25)²",
+            "= (1+2+3+4+5+6+7+8+9)²",
+            "= 1³+2³+3³+4³+5³+6³+7³+8³+9³",
+            "2025，比想像中更特別",
+            "策展人：HOLIDAY",
+          ],
+          mathStep: -1,
+          hoveringSidebar: false,
+          activeSlice: null,
+          audioPlaying: false,
+          currentAudio: null,
+          autoScrollInterval: null,
+          activeZoneId: null,
+          activeZoneData: null,
+          expandedStory: null,
+          isFlippingOut: false,
+          isFlippingIn: false,
+
+          // --- DATA (保持原样) ---
+          slices: [
+            { label: "年度關鍵詞", value: "實驗性", type: "text" },
+            {
+              label: "生活軌跡",
+              value: "清邁 / 廣州 / 斯里蘭卡 / 哈爾濱",
+              type: "life-track",
+            },
+            {
+              label: "反复循環的音樂",
+              value: "《Traverser》",
+              type: "music",
+              audio: "Audio/Traverser.mp3",
+              images: [],
+            },
+            {
+              label: "年度電影",
+              value: "《Robot Dreams》",
+              type: "image",
+              images: ["Image/robot dreams.jpg"],
+            },
+            {
+              label: "年度劇集",
+              value: "《住宅區的兩人》",
+              type: "image",
+              images: ["Image/住宅区的两人.jpg"],
+            },
+            {
+              label: "對我影響最深的書",
+              value: "《愛的對談》",
+              type: "image",
+              images: ["Image/爱的对谈.jpg"],
+            },
+            {
+              label: "新發現的興趣",
+              value: "國際象棋",
+              type: "image",
+              images: ["Image/chess.jpg"],
+            },
+            {
+              label: "最滿意嘗試",
+              value: "打泰拳",
+              type: "image",
+              images: ["Image/boxing1.jpg", "Image/boxing2.jpg"],
+            },
+            {
+              label: "最出乎意料",
+              value: "4月30日被蛇咬",
+              type: "image-staggered",
+              images: ["Image/snack1.png", "Image/snack2.png"],
+            },
+            {
+              label: "最值得的消費",
+              value: "修好理光相機",
+              type: "image-vertical-two",
+              images: ["Image/GR1.jpg", "Image/GR2.jpg"],
+            },
+            {
+              label: "最有成就感的事情",
+              value: "自己開發 App",
+              type: "video",
+              video: "Video/Humble 演示视频.mp4",
+            },
+            {
+              label: "重新開啟的事情",
+              value: "錄製數字遊民播客",
+              type: "podcast",
+              audio:
+                "Audio/游民手记 ep.1：只工作不上班的第 5 年，我对「数字游民」生活方式的实践&思考.mp3",
+              images: ["Image/游民进化论 logo.png"],
+            },
+          ],
+
+          lifeTracks: [
+            { city: "Chiang Mai", img: "Image/清迈.jpg" },
+            { city: "Guangzhou", img: "Image/广州.jpg" },
+            { city: "Sri Lanka", img: "Image/斯里兰卡.jpg" },
+            { city: "Harbin", img: "Image/哈尔滨.jpg" },
+          ],
+
+          curatorPhotos: [
+            "Image/Curator/Curator1.jpg",
+            "Image/Curator/Curator20.jpg",
+            "Image/Curator/Curator3.jpg",
+            "Image/Curator/Curator4.jpg",
+            "Image/Curator/Curator5.jpg",
+            "Image/Curator/Curator6.jpg",
+            "Image/Curator/Curator7.jpg",
+            "Image/Curator/Curator8.jpg",
+            "Image/Curator/Curator9.jpg",
+            "Image/Curator/Curator10.jpg",
+            "Image/Curator/Curator11.jpg",
+            "Image/Curator/Curator12.jpg",
+            "Image/Curator/Curator13.jpg",
+            "Image/Curator/Curator14.jpg",
+            "Image/Curator/Curator15.jpg",
+            "Image/Curator/Curator16.jpg",
+            "Image/Curator/Curator17.jpg",
+            "Image/Curator/Curator2.jpg",
+            "Image/Curator/Curator19.jpg",
+            "Image/Curator/Curator21.jpg",
+            "Image/Curator/Curator22.jpg",
+            "Image/Curator/Curator23.jpg",
+            "Image/Curator/Curator24.jpg",
+            "Image/Curator/Curator25.jpg",
+            "Image/Curator/Curator26.jpg",
+            "Image/Curator/Curator27.jpg",
+            "Image/Curator/Curator28.jpg",
+            "Image/Curator/Curator29.jpg",
+            "Image/Curator/Curator30.jpg",
+            "Image/Curator/Curator31.jpg",
+          ],
+
+          zones: [
+            {
+              id: "flow",
+              title: "流動",
+              subTitleDisplay: "遷徙的<br>詩學",
+              engTitle: "FLOW",
+              engIntro: "The Poetics of Migration",
+              intro:
+                "“身體在經緯間位移，靈魂在風景裡棲居。坐標不僅是地點，更是生命狀態切換的錨點。”",
+              engDetailIntro:
+                "“The body shifts between coordinates, the soul dwells within landscapes. These are not merely places, but anchors for shifts in the state of being.”",
+              colorClass: "text-[#4facfe]",
+              content: [
+                {
+                  id: "flo-1",
+                  title: "雲遊",
+                  text: `住在朋友家，他上午出門健身，我在客廳看書。發現一本 32 開的雜文集。臺灣人寫的，翻了兩頁就知道合我胃口。\n\n天氣乾燥，翻頁時指尖不經意劃過一些 highlight 的文字，產生微弱的靜電，像是我和作者擦出了一瞬的火花。\n\n我蓋著厚厚的毯子，陷在沙發裏，一口氣讀完。朋友也正好推門回來。我說：“好快哦。”\n\n\n午飯時，朋友問今天看了哪一本。我說小小的那本，一個臺灣設計師寫的。他很快反應過來。我看著書架問他：“這些書你都看過了嗎？” 他笑說：“很多都只看了前面幾章。”\n\n有點奇妙。有人將書買回家，第一個讀完的，卻是來做客的人。這樣說來，即使不一定會讀完，在家裏備些紙質書也是好的，就像是未啟封的邀請函。\n\n朋友出門的那一個多小時，我隨著作者雲遊了臺北和巴黎。現實的、迷離的。享受“一個人還 OK”的狀態，想念失去的親人。\n\n抬頭的時候，從陽臺露出的天空縫隙中，看到一架飛機掠過。想到此時此時，在清邁是不是也有一架飛機從我住的公寓上方掠過？\n\n朋友開門的瞬間，我從意識的旅程中醒來，一些來不及理清的情緒戛然而止，感覺這段雲遊結束的好快哦。\n\n\n時間、空間、相對論。\n\n我和朋友說起，今年很想把碎片化的想法和記錄整理起來，印刷出一些小冊子。\n關於日常的細節、莫名的執念、湧動的情緒、人與人的關係，以及意識中的幻境。\n\n送給朋友。不必認真讀，甚至不必親自讀。擺在一個什麼地方就好，我可以帶來你們家做客的人雲遊。`,
+                  images: [
+                    "Image/Article/流动/流动_story1_pic1.png",
+                    "Image/Article/流动/流动_story1_pic2.png",
+                  ],
+                },
+                {
+                  id: "flo-2",
+                  title: "白天代碼，晚上寫書",
+                  text: `前幾年認識一個人，職業是醫生，愛好是寫詩。同樣一雙手：工作日拿手術刀，休息日敲打字機。儘管只有一面之緣，但印象深刻。“好厲害啊！”，我當時這樣想。\n\n去年我萌生了學代碼、自己開發網站和 App 的想法。雖然過程中總是三天打魚兩天曬網，但借助 AI 也開始有了緩慢的進展。\n\n今年制定新年計畫時，我定下了做一本紀念冊的目標。這並非毫無緣由，我平時就喜歡寫字、拍攝和設計。\n\n如果可以執行起來，那我也是用同一雙手：白天寫代碼，晚上寫文章。一半時間理性，一半時間感性。\n\n一個人同時做看起來風馬牛不相及的兩件事，似乎就會變得「很酷」。只是在這些多重軌跡裏，我的主線，又是什麼呢？`,
+                  images: ["Image/Article/流动/流动_story2_pic1.png"],
+                },
+                {
+                  id: "flo-3",
+                  title: "融合體",
+                  text: `生活即日常，是早晚高峰、收拆快遞、整理房間、祡米油鹽，日復一日。\n旅行似出走，是跨越山海、心靈遠航、交淺言深、探索未知，逃離日常。\n\n在旅途中尋求生活本質，亦或於日常中漫遊世界的人，都是割裂的融合體。\n一邊流動，一邊駐足。`,
+                  images: ["Image/Article/流动/流动_story3_pic1.png"],
+                },
+                {
+                  id: "flo-4",
+                  title: "Life is a Road Trip",
+                  video: "Video/Holiday Travel Journey.mov",
+                  text: `Life Is a Road Trip\nSometimes the road runs smooth\nWe drive with ease\nSometimes it twists and turns calling for more strength\n\nSometimes we speed ahead\nSometimes slow the pace to see the views\nSometimes we just simply stop\nbecoming part of the scenery\n\nEvery stop is a new beginning\nShortcuts often trap us\nand turning back takes courage\n\nFinding someone to ride with is a gift;\nBut most of the time\nit's just you and the road\n\nLove should move free like wind\nnot lock you in a place\nDon't you think?\n\nForever lives in now.\nThe journey is happening.`,
+                  images: [],
+                },
+                {
+                  id: "flo-5",
+                  title: "搭火車",
+                  blocks: [
+                    {
+                      type: "text",
+                      content:
+                        "到斯里蘭卡的第二天，我寫了一段話：\n\n接下來我會搭火車去 Galle，然後逆時針環遊南半島。這是一個經典路線，涵蓋兩段火車 - 一段海岸線，一段茶園九孔橋。\n\n我也不過是一個俗氣的人，偶爾追隨大眾的腳步。\n\n我覺得很奇妙，旅行的人先搭飛機從一個看似更現代的社會過來，目的就是為了搭慢慢的火車。\n\n好好好，把搭火車作為方法。去感受慢節奏，不同的風景，以及世界的參差。\n\n去體驗，在路上。",
+                    },
+                    {
+                      type: "image",
+                      src: "Image/Article/流动/流动_story5_pic1.png",
+                      caption: "在路上",
+                    },
+                    {
+                      type: "text",
+                      content:
+                        "今天多雲，原本的計畫是在家處理工作，可網路突然中斷，我只好臨時起意去搭火車。\n\n出發前我已經做了一些功課：這段緊貼印度洋行駛、在社交媒體上被稱為「現實版千與千尋」的海上小火車，並不是專門的觀光線。和重慶的長江索道一樣，起初只是當地人的日常交通工具。\n\n周日它也會是我從一座城市轉移到另一座城市的交通工具。我會搭乘這條線從 Colombo 一路向南坐到 Galle。全程大概 3 小時。其中，從 Mount Lavinia 至 Kollupitiya 的 20 分鐘是適合攝影的精華路段。\n\n我感覺有點好笑。明明不遠千里來這裏追求當地原生的「慢」，但是連搭火車都要查出精華路段。我們是否在以一種追求效率的方式來達成虛假的感受慢節奏的目的？\n\n無論如何，搭乘這段海上小火車，已經不約而同成為每個遊客這段旅程中最重要的一個體驗專案。但這個「體驗」具體是什麼呢？\n\n坐上行駛緩慢、不關車門、沒有空調的老式火車？從車窗探出頭吹海風？感受當地人普通日子裏的一個節點？亦或是拍攝幾張異域風情濃郁的拉米爾人掛火車的照片？",
+                    },
+                    {
+                      type: "grid",
+                      images: [
+                        "Image/Article/流动/流动_story5_pic2.png",
+                        "Image/Article/流动/流动_story5_pic3.png",
+                      ],
+                    },
+                    {
+                      type: "text",
+                      content:
+                        "此生離印度洋最近的一次。火車距離海水不過幾十公分。\n\n因為上車上得晚，並沒有找到座位，車廂裏站了一整個廣東來的中老年旅行團，略顯擁擠，我索性站在車門口。\n\n起初視線被一排排舊房子遮擋，隨後是當地人在沙灘上新建的泳池和一些簡陋的休閒設施，再然後終於是海了。\n\n陰天，海水很難拍好看。但佔據了面朝大海的火車門這一有利地形，好歹也該利用起來。如果不拍照、不錄視頻，我還有什麼資格站在車門口？\n\n我拿出大疆，拍了一分鐘的視頻。火車有些顛簸，我需要看著取景器裏的畫面，以防鏡頭跑偏。但當我盯著取景器裏的畫面，我的目光就沒辦法聚焦在真正的海面上。这也就是问题：画面还是海面？\n\n我想到不知道從哪看到的一句話：I take photos to capture the good times, but it is them that remind me of how much I've lost.\n\n於是我把大疆收起來了。",
+                    },
+                    {
+                      type: "image",
+                      src: "Image/Article/流动/流动_story5_pic4.png",
+                    },
+                    {
+                      type: "text",
+                      content:
+                        "回程和當地人並肩坐在火車門看海。\n\n我原本並沒打算這麼做，但是大哥操著口音濃重的英語熱情地邀請我了。\n\n我們並沒有說太多話，只是肩並肩坐著，望向不遠處的海。\n\n到站的時候，我們需要站起來，給上車的旅客騰出位置。我往車廂裏面站，大哥則站到露臺。等人都上完，我們又回到車門口，繼續坐下來，如此反復。\n\n第三個站，大哥又一次起身走向露臺，這一次他沒有再回來。\n\n你好，再見。",
+                    },
+                    {
+                      type: "image",
+                      src: "Image/Article/流动/流动_story5_pic5.png",
+                    },
+                    {
+                      type: "text",
+                      content:
+                        "來斯里蘭卡是一個匆忙的決定。我在 Colombo 預訂了 7 天的民宿，想著先以首都為窗口慢慢瞭解這個國家。第二天分享給朋友的時候，他告訴我這最多最多待 3 天就夠了。\n\n來了之後我確實感覺這座城市沒有太多驚豔到我的地方。但是沒關係。我對自己的定位一直都不是短平快的旅遊，初心也只是為了避開清邁燒山季的一場逃逸。\n\n在民宿的客廳，坐在超大落地窗旁，處理工作、寫寫代碼不錯；因為實在受不了當地的食物而心血來潮自己做頓飯不錯；晚上投屏，靠在沙發上看一部電影不錯；偶爾走在街上或者坐車的間隙，突然冒出一些想法、厘清一些事情也不錯。",
+                    },
+                    {
+                      type: "image",
+                      src: "Image/Article/流动/流动_story5_pic6.png",
+                    },
+                    {
+                      type: "text",
+                      content:
+                        "旅途中的每一天，不過是換個地方生活而已。既是生活，就不必把每一天、每一個時段都濃縮地那麼精彩。\n\n我允許我在旅途中慢一點、日常一點、無聊一點。在景點可以拍照，坐車可以睡覺，但也能通過一些不同的視角去觀察和感受。\n\n我允許我在旅途中有喜歡的，也承認有不喜歡的。試圖打破 sterotype 式的偏見，但保留思考後的主見。\n\n我允許我的旅途中有開心的，也有不開心的時刻。不開心是無法避免的，但開心是可以自己創造的。\n\n我允許我在旅途中一邊批判，一邊不完美。",
+                    },
+                    {
+                      type: "image",
+                      src: "Image/Article/流动/流动_story5_pic7.png",
+                    },
+                  ],
+                },
+                {
+                  id: "flo-6",
+                  title: "割裂的島嶼",
+                  text: `所有的逃離都是誤判，所有的故鄉都是移動的岸線。\n所有的遠行終究指向歸途，所有對他者的凝視終將折返自身。\n\n當我們談論遠方，談論的或許從來不是真實的地理座標。旅行者帶著自己的碎片，在異鄉的鏡像中拼湊世界的形狀，在認知世界的旅程中覺醒未知的自我。\n\n每個人都是一座割裂的島嶼，在潮漲潮落之間，尋找屬於自己的真實。`,
+                  images: ["Image/Article/流动/流动_story6_pic1.png"],
+                },
+                {
+                  id: "flo-7",
+                  title: "流動 & 紮根",
+                  text: `流動是一種能力，也是相對於紮根的失權。\n\n對中國大陸公民來說，語言加簽證的門檻已經將大部分人篩選掉。普通家庭的孩子，需要多花很多力氣才能享受到「流動的權利」。然而出去不是結果，只是走一條更難的路的開端。\n\n不流動行不行？沒有可以紮根的土壤。東北是「故鄉」不「內卷」有「附近」講「人情」，但這種「未來就是當下」的生活，缺少了不確定性帶來的驚喜和挑戰，也就讓人喪失了目標感。對我個人來說，心裏沒有點什麼念想，挺可怕的。\n\n對我來說，流動確實是被迫的。心理上，生理上都無法在一個地方長期生活。流動不是我的目的，而且一種尋找的途徑。因為混亂，不知道在尋找什麼，所以運動運動狀態下偶發性的碰撞，相比於持續靜止的等待，總算是自己在做一點努力，也更有意思一點。\n\n流動和紮根的需求始終交替。`,
+                  images: ["Image/Article/流动/流动_story7_pic1.png"],
+                },
+              ],
+            },
+            {
+              id: "relationship",
+              title: "關係",
+              subTitleDisplay: "生命的<br>對照",
+              engTitle: "RELATIONSHIPS",
+              engIntro: "The Topology of Encounters",
+              intro:
+                "“每一段關係都是一個拓撲結構，在靠近與疏遠、交織與獨立的變換中，定義著「我」的輪廓。”",
+              engDetailIntro:
+                "“Every relationship is a topological structure, defining the contours of ‘me’ through the transformations of closeness and distance, intertwining and independence.”",
+              colorClass: "text-[#cc2b5e]",
+              content: [
+                {
+                  id: "rel-1",
+                  title: "見面",
+                  text: `之前送過朋友一本可愛的漫畫書。\n\n某次從清邁去廣州，終於有機會去他的新家參觀。他沖咖啡，我從書桌上拿起這本書。隨手翻開的第一個故事，是小豬本想學著奶奶給朋友寫信，但轉念一想，還是覺得直接見面更能表達心意。\n\n見字如面，不如見面。`,
+                  images: ["Image/Article/关系/关系_story1_pic1.png"],
+                },
+                {
+                  id: "rel-2",
+                  title: "三角形",
+                  text: `朋友即將離開清邁。臨行前我說拍張合影吧，專門選了公寓樓下，拍了一張死亡視角的照片留念。\n\n我告訴他，我曾經離開過很多地方，告別過很多人，卻一直沒能好好說再見。我討厭變得情緒化，習慣默默抽身離開，但心裏難免遺憾。今年，我開始學習如何告別，發現說再見其實不一定是件讓人難過的事。\n\n\n朋友說“雖然大概率我們還會再見，但如果這就是我們最後一次見面，那麼 Nice to meet you. And enjoy your next journey. 好了，到你了。”\n\n我指了指身後的公寓樓，問他：“你知道為什麼要在這坐三角形建築裏拍照嗎？因為三角形的結構最具穩定性。我希望我們的 Friendship 也一樣。”\n\n\n之前有人跟我說 6 樓是個好樓層，我那時候還不信，現在我信了。因為 6 和 G 是一樣的，我們還會回到原點。\n\n友誼萬歲。晚安。\n\n【注】：G 指 Ground Floor`,
+                  images: [
+                    "Image/Article/关系/关系_story2_pic1.png",
+                    "Image/Article/关系/关系_story2_pic2.png",
+                  ],
+                },
+                {
+                  id: "rel-3",
+                  title: "WIFI 密碼",
+                  text: `去泰國朋友推薦的咖啡店co-working。\n\n我問：“WiFi多少？”\n\n“I love you”`,
+                  images: ["Image/Article/关系/关系_story3_pic1.png"],
+                },
+                {
+                  id: "rel-4",
+                  title: "你要記得，我的名字",
+                  text: `告別旅行終於結束了。\n\n剛認識不久，我們說好一起看電影，為了避免找不同字幕版本的麻煩，我選了這部無聲的動畫。 結尾我默默流淚，朋友驚訝：你居然看哭了？我說你不懂。他說，我怎麼不懂，你不就是想要機器人嗎？我可以做你的機器人。\n\n像小狗和機器人一樣，我們常一起吃飯，一起看電影，總有聊不完的話題，見面就開心。不同的是，我們一開始就知道結局，所以利用每一次短暫分開練習告別。\n\n人的情感複雜且流動，很難用一個詞定義。我們坦誠地分享對彼此 crush 的瞬間，也因為過於理性總是不約而同地強調要永遠做最親密的朋友。\n\n那些32度的天氣騎摩托車送我回家的夜晚，那些嫌我用不好刀叉幫我切的牛排，那些彎下腰的擁抱，那些發現我們偏好和趣味一致的瞬間，都美好可愛。\n\n但我想珍貴的並不是介於友情和戀人的曖昧，而是從這段關係中，我得以通過他照見自己。 在思維方式和行為模式上是否得到成長，大概是衡量一段關係健康與否的標準。\n\n在一次次的談話裏，我開始有點明白喜歡和愛的區別，控制欲和不安全感的由來，預判了不合適也應該去嘗試，以及分別可以不必遺憾。\n\n今天快離開的時候，我教他寫我的中文名字。 之前我很少跟人說我的中文名，因為說了他們也記不住，發音也不對怪怪的，Holiday 就是方便每個人都認識，都能記住。\n\n後來遇到一個英國人，跟我說他們覺得如果不知道一個人的本名，就感覺不是真的認識這個人，我恍然大悟。難怪剛認識的時候，大家都會問我中文名是什麼。 今天我一點點寫給他，讓他練習了好多次，筆順也不許錯，學完半小時我還測試了一下。 我猜大概過段時間也會忘吧，但不管怎麼說，我認真教了，他認真學了，我們都有在認真認識彼此。\n\n我們約定即使不會經常聊天，即使都不是主動型人格，但依然要做很好很好的朋友。 我給他寫了一張感謝卡，畫了機器人的圖案，跟他說：謝謝他用好朋友的形式陪我走過這段旅程。時間不長，但畢生難忘。 這一次，我想我是真的不會因為分別而遺憾。遇見已是最好的禮物。 以及，總會再見，只是還不知年月。`,
+                  images: ["Image/Article/关系/关系_story4_pic1.png"],
+                },
+                {
+                  id: "rel-5",
+                  title: "不吝嗇訴說想念",
+                  type: "music-story",
+                  spotifyLink:
+                    "https://open.spotify.com/track/3USxtqRwSYz57Ewm6wWRMp",
+                  images: [],
+                  text: `他說他的城市下雨了，\n給我看雨後的哥本哈根。\n我說昨晚我聽的歌就是這樣唱。\n\n那麼多行濕熱綿密的話語，\n他的關注點只是water fa 不 fake，\n我說想你是真的。\n\n如果咖啡沖的難喝，\n那一定是豆子不夠好，\n或者壺和研磨器不行；\n如果沖得不錯，\n那應該是我技術好。\n\n如果吉他彈的不好聽，\n那一定是琴不夠好；\n如果彈得還不錯，\n那大概是因為我努力或者有點天分。\n\n如果愛的人也愛我，\n那一定是因為我很好；\n如果不愛我，\n那他真是個沒有品味的東西，\nI deserve better.\n\n把成功歸結於自身，\n失敗歸結於外在原因，\n不內耗是通向快樂的捷徑。\n但這不代表我不作為，\n我依然會好好沖咖啡，\n好好練琴，\n不吝嗇訴說想念。`,
+                  lyrics:
+                    "Usually I put somethin' on TV\nSo we never think about you and me\nBut today I see our reflections\nClearly in Hollywood, layin' on the screen\nYou just need a better life than this\nYou need somethin' I can never give\nFake water all across the road\nIt's gone now, the night has come, but\n\nSometimes, all I think about is you\nLate nights in the middle of June\nHeat waves been fakin' me out\nCan't make you happier now\n\nYou can't fight it, you can't breathe\nYou say something so lovin', but\nNow I gotta let you go\nYou'll be better off in someone new\nI don't wanna be alone\nYou know it hurts me too\nYou look so broken when you cry\nOne more and then I say goodbye",
+                },
+                {
+                  id: "rel-6",
+                  title: "不要害怕在關係中「去陌生化」",
+                  text: `保持神秘感極具吸引力\n但人本來就是多面的 不斷變化的\n思想也隨著經歷而流動\n不要害怕袒露自己就會失去吸引力`,
+                  images: [],
+                },
+                {
+                  id: "rel-7",
+                  title: "暫時不原諒",
+                  text: `6月訂了回國的機票，立刻跟好朋友說去他的新家住一晚。他表示歡迎。\n\n昨天想問他需不需要帶什麼禮物，結果他完全忘了這回事，還在我去的那天安排了其他出行。我知道他很忙，不是有心的。但我還是很難過。\n\n類似被放鴿子的事情幾年前也發生過一次。人怎麼會兩次踏入同一條河流呢？可歷史真的會一次次重演。\n\n傍晚下了很大的雨，因為這個小小的觸發事件，加上其他一些不順利的瑣事，我在暴雨中嚎啕大哭。\n\n晚上朋友回到家，跟我解釋，也給我打了電話。我一股腦跟他講述了一些最近生活的不順，剖析了我從小就是很孤獨、很容易被忽視的人，所以充滿了对朋友的期待，希望被重视、被放在第一位的需求。\n\n我一直講，他一直聽，到最後氣已消了一大半。\n\n我依然告訴他：如果是我，我會把你到訪行程加到我的日曆裏，倒數著你來的日子。下次見面，我們還會是很好的朋友。但現在，我還不打算原諒你。`,
+                  images: ["Image/Article/关系/关系_story7_pic1.png"],
+                },
+                {
+                  id: "rel-8",
+                  title: "You should know!",
+                  text: `朋友說起自己買了一本關於北歐神話的書，說準備好好讀讀這些故事。\n\n沒多久，他玩欖橄球的時候背部拉傷了，醫生讓他吃藥和臥床休息。有天我去給他送冰袋和一些吃的。他平躺在床上，說至少一個禮拜什麼運動都做不了，然後拿起床頭上的書，說這就是他之前提到想看的北歐神話，剛好可以趁著這段時間讀一讀。\n\n他轉頭問靠在床邊的我想不想聽。我說好，他就念起來。他的嗓音很低，又因為我的英語水準完全沒有達到能百分百聽懂一個關於奧丁和洛基的神話故事，他讀了幾頁我就已經困得不行。他看我打瞌睡，提醒道如果有什麼地方沒懂，可以問，他就解釋給我聽。我擺擺手說我不用懂，他立刻反駁：Of course you should know! This is my history!\n\n原來不只是我在用中文文化輸出，他也希望我瞭解他的文化和歷史。無論彼此原本的差異有多大，都可以一步步走進。`,
+                  images: ["Image/Article/关系/关系_story8_pic1.png"],
+                },
+                {
+                  id: "rel-9",
+                  title: "Hallucination",
+                  text: `最近我學會了一個新詞，叫做 hallucination，大意是指有些時候 AI 回復用戶，並沒有遵從現實情況或者被驗證的知識，而是某種程度上為了滿足用戶，開始編造內容（實際並沒有發生過，或者沒有理論依據），通過製造幻覺來討好用戶。\n\n這讓我聯想到前段時間和朋友關於「親密關係」的對話。我們都希望在親密關係中，因為信任對方、和對方同頻、相信可以得到對方的尊重和理解，所以可以袒露在外人面前無法展現的真實的自我，也就是所謂的「做自己」。\n\n然而事實上，進入一段關係，往往是改變自己的開始。雖然不一定出於刻意討好的意圖，但害怕對方失望，或者為了符合某種社會價值或程式，反而容易違背自己的初衷，所說的不是真正的想法、所做和初心背道而馳，甚至自我 PUA 以至產生某種「幻覺」，認為本該如此。\n\n一段好的關係不會要求我們永遠完美適配，而是允許在暴露不完美、嘗試表達、調整磨合的過程中，逐漸生長出更完整的人格——既包含獨立的底色，也包含因愛而柔化的部分。\n\n最終，對抗關係中的“幻覺”需要勇氣與練習：勇氣在於接受真實可能帶來的不確定性，練習在於培養雙方在不確定性中依然選擇靠近的默契。 當我們能在關係中既守護自己的核心邊界，又對共同成長保持開放時，“做自己”與“愛他人”之間的鴻溝才會真正被跨越。`,
+                  images: ["Image/Article/关系/关系_story9_pic1.png"],
+                },
+              ],
+            },
+            {
+              id: "fallacy",
+              title: "謬論",
+              subTitleDisplay: "思辨的<br>張力",
+              engTitle: "FALLACIES",
+              engIntro: "The Tension Field of Dialectics",
+              intro:
+                "“擁抱矛盾，在正反的拉鋸中，尋找的不是標準答案，而是思考本身的彈性與厚度。”",
+              engDetailIntro:
+                "“Embracing contradictions, in the tug-of-war between pros and cons, seeking not standard answers, but the elasticity and depth of thought itself.”",
+              colorClass: "text-[#734b6d]",
+              content: [
+                {
+                  id: "fal-1",
+                  title: "Plan B",
+                  text: `我收拾行李，準備離開廣州。\n\n有些不敢相信，上次離開這座城市、去大理開始新生活，已經是2022年的事了。\n\n這幾年，大理也好，清邁也好，似乎每一次出發與回歸，都將這裏設定成了一個永恆的原點。像是總吵著要離家闖蕩的任性小孩，外面的世界固然精彩，但也時常掛念家裏的好。\n\n\n朋友問假設簽證沒辦好，plan B 是什麼？好問題。\n\n我一直覺得，plan B 不是 plan A 失敗後的退而求其次，而是一種平行的、同樣極具吸引力的選擇。它需要承接第一次錯失後的失落，而只有同樣令人期待，甚至更加精彩才足以讓求而不得的缺憾得以釋懷。\n\n“Plan B 一直是留在廣州啊！”，我說。Always Guangzhou.\n\n\n拿到簽證回清邁當然開心，我的下一段旅程，接下來的人生故事都將在那裏展開。離開廣州也不會再覺得難過和不舍。這次有和每個見面的朋友擁抱。我正在學會主動告別，而非被動抽離。\n\n雖然聽起來有些像“渣男語錄”，但那種感覺就是：玩夠了，總會回家的。`,
+                  images: ["Image/Article/谬论/谬论_story1_pic1.png"],
+                },
+                {
+                  id: "fal-2",
+                  title: "DOOR",
+                  text: `有天晚上回到公寓，感應門突然失靈了。我在外面進不去，裏面的人也出不來。腦海裏自然突然想到錢先生的《圍城》。\n\n在清邁這座國際性與在地性高度融合的小城，門更是一個極富張力的意象：\n它是中西方文化思維碰撞的隱形邊界，是進進出出、不斷發生的流動現場。\n\n這扇或虛或實的門，究竟是我們亟待衝破的枷鎖，還是提供安全感的保護殼？每一次進出，都是對自我身份的重新選擇。`,
+                  images: ["Image/Article/谬论/谬论_story2_pic1.png"],
+                },
+                {
+                  id: "fal-3",
+                  title: "很高興認識你",
+                  text: `用中文翻譯 Nice to meet you，我們幾乎固定處理為「很高興認識你」。逐字拆解，「很」是 very 的意思，表示高興的程度。相較於英文的直接與平和，這沒有實意的一個字卻成了點睛之筆。\n\n它不動聲色地藏住了遇見你那一刻，內心悄然綻放的煙火。這是一種內斂的強調，一種想要極力掩飾卻又不經意流露的歡喜。它道出的，是“於千萬人之中遇見你所要遇見的人”那份命中註定的小確幸。「認識你」實在「很高興」，在我心中激起的遠超一個「還不錯」的漣漪。\n\n「很高興認識你」不僅是一句禮貌的開場或是一句臨別客套，更是一份含蓄的告白：\n我的世界，因為你的到來，而“興”起了別樣的波瀾；我渴望跨越“初見”的藩籬，真正“認知”你、理解你，抵達你。`,
+                  images: [],
+                },
+                {
+                  id: "fal-4",
+                  title: "晚安",
+                  text: `和喜歡的朋友們互道晚安，相比 Goodnight，我更喜歡用漢字。終於講到晚安，我說單看「安」這個字，既有安靜，也有平安的意思，硬要說的話，更像是英文中的 safe and sound。\n\n當我說晚安，我說的是：\n願今夜靜謐，你的夢境不被驚擾；願你整晚安眠，身心無恙。簡簡單單兩個字，是我能贈予的最輕柔的守護。`,
+                  images: ["Image/Article/谬论/谬论_story4_pic1.jpg"],
+                },
+                {
+                  id: "fal-5",
+                  title: "誇",
+                  text: `之前偶爾跟朋友分享日常進展，有了新想法或者寫出了新東西，我時常索要誇誇。最近教中文的時候，朋友給我最重要的回饋是，要在他念得不錯的時候多誇誇，於是有了仔細觀察「誇」這個字的契機。\n\n我驚奇的發現，「誇」上為「大」，下為「虧」。如果我做的很好，你沒有誇我，就已經是虧欠了。這讓我想到那句「愛是常覺虧欠」，從這個角度理解鼓勵式教育也很能講得通。誇讚，不是廉價的吹捧，而是一種看見，一種認可，一種能量的給予。\n\n如果愛我，請不要打壓我，而是多多誇我。每一句「誇」，都在填補我可能存在的「虧」，助我真正的長「大」。`,
+                  images: ["Image/Article/谬论/谬论_story5_pic1.jpg"],
+                },
+                {
+                  id: "fal-6",
+                  title: "沒關係",
+                  text: `「沒關係」英文裏對應 It doesn’t matter 或者 Never mind。逐字拆解，沒是沒有，用來否定；單看「關係」這個詞，更容易讓人對應的是 relationship。於是我就想：為什麼是「沒關係」來回應「對不起」呢？\n\n對於萍水相逢的陌生人，「沒關係」是一種暫態的豁達。你我之間不過是彼此軌道的偶然相切，一次微不足道的過失，不足以在我們之間建立起需要被修正的關係。它如風過無痕，讓彼此都能不增負累地輕鬆前行。\n\n而對於處在親密關係中的人，「沒關係」是一種令人心碎的包容。每一聲對不起，都是對關係的消磨，直到耗盡所有計較的力氣，心不痛了，自然便慢慢釋懷。\n\n最終，那句淡淡的“沒關係”，不再是原諒，而是在歎息中放下我們之間曾經擁有或渴望的關係。它解開了彼此的束縛，換取了一種冰冷又絕對的自由。`,
+                  images: [],
+                },
+                {
+                  id: "fal-7",
+                  title: "愛的謬論",
+                  text: `突然意識到，\n愛上一個不愛自己的人，\n就掌握了主動權：\n\n你在我心裏，\n所以你被框住了，\n我不在你心裏，\n我是自由的。\n\n你不愛我，\n所以我不會失去，\n這讓人感到踏實。\n\n我在未來有無數個時刻可以不再愛你。\n「愛你還是不愛你」是我一個人的決定，\n選擇權始終在我這裏。`,
+                  images: [],
+                },
+                {
+                  id: "fal-8",
+                  title: "我全都要",
+                  text: `我有一個不富裕但把我捧在手心的原生家庭。我表現地很乖、很自覺、很讓人放心，父母從小就以我為驕傲。在我成長過程中，他們關心我所有諸如“吃了嗎”的生活小事，但在“考什麼大學”這種重大決定上從不干涉。\n\n但我還是偶爾不滿意，如果原生家庭可以從經濟上托我一把，如果他們能在我需要找不到方向的時候給我一些指引就好了！\n\n\n我有令人羡慕的遠程工作，領導好、客戶好、同事好，基本上從不因為工作內耗，不加班甚至不用去辦公室上班。\n\n但我還是偶爾不滿意，如果工作能再有一點挑戰，讓我體驗到更多的意義感和專業能力的提升就好了！\n\n\n我有旺盛的好奇心、終身學習的覺悟和快速理解的能力，在某些方面我能產出不遜色專業人士的作品。大部分時候我享受創作的過程，不給自己一定要做出成績或變現的壓力，三天打魚兩天曬網地也堅持了很多。\n\n但我還是偶爾不滿意，如果我可以在一件事情上再專一一點，如果我的執行力能始終保持滿級，如果在我發展興趣的時候，還能順便賺點錢就好了！\n\n\n我有作為獨立女性的特質，我經濟獨立、思想獨立、人格獨立。大部分時候我喜歡獨處，享受單身狀態下不必遷就他人的時間表、不被親密關係困擾的快樂。\n\n但我還是偶爾不滿意，如果可以被一個同樣經濟獨立、思想獨立、人格獨立，且肚子柔軟的人類無條件的愛環繞，在任何需要的時候都可以獲取能充電的擁抱就好了！\n\n\n我是一個超典型 I 人，因為朋友少，不怎麼跟親戚聯繫，所以沒怎麼花過份子錢，避開了催婚催生的轟炸，也不太會因為人情往來的瑣碎苦惱。\n\n但我還是偶爾不滿意，如果可以一直有幾個志趣相投、同頻共振的朋友在身邊，一起做點無聊或有意思的事情就好了！\n\n\n我體驗著詩與遠方般的數字遊民生活，穿梭在不同城市的風景裏，背包和行李箱就是移動的城堡。流動讓我自由，我因此看見世界，製造著精彩。\n\n但我還是偶爾不滿意，如果遊牧式的生活中也能有家的舒適度、便利性和歸屬感就好了！\n\n\n我們嘲諷既要又要的不知足，但是為什麼不能全！都！有！\n\n這些鮮活的不安分，這些永不停歇的期待，推動著我們一點點碰撞、試探、拓展自己的邊界和舒適圈，或許所有讓生活更接近想像的，最初都誕生於某個“我全都要”的任性念頭。\n\n我感恩已經擁有的一切，也允許自己嚮往更多可能。`,
+                  images: ["Image/Article/谬论/谬论_story8_pic1.png"],
+                },
+                {
+                  id: "fal-9",
+                  title: "慢慢",
+                  text: `生命並不長，\n不要再趕時間了。`,
+                  images: [],
+                },
+                {
+                  id: "fal-10",
+                  title: "Volunteers’ Day",
+                  text: `在山上的咖啡館，隔壁大叔跟他的女伴解釋：今天是520，在中國這是一個很浪漫的日子。\n\n他想說 It’s Chinese Valentine’s Day.\n說成了 It’s Chinese Volunteers’ Day.`,
+                  images: ["Image/Article/谬论/谬论_story10_pic1.png"],
+                },
+                {
+                  id: "fal-11",
+                  title: "随遇而安",
+                  text: `確定的事情不會改變，\n於是不必回望；\n不確定的事無法預判，\n所以不必擔憂。`,
+                  images: [],
+                },
+                {
+                  id: "fal-12",
+                  title: "AI 時代",
+                  blocks: [
+                    {
+                      type: "image",
+                      src: "Image/Article/谬论/谬论_story12_pic1.png",
+                    },
+                    {
+                      type: "text",
+                      content: `這三年來，隨著大模型的迅速發展，各種 AI 工具已經成為很多人生活和工作必不可少的「參與者」。\n\n我借助 AI 學習、翻譯、寫創意文案，偶爾用來一鍵生圖和剪輯。此前我並不認為自己是重度 AI 用戶，對它的定位也只是輔助工具：關鍵性的思考還是要由自己做，工具用來做我不喜歡的重複性工作。就算後面更高級的智能體，它們也都應該是時代和科技進步幫我配得小助理。\n\n我感恩 AI 對效率的提升，解放了我大量的時間。我來搭框架、提創意，AI 可以低成本快速執行，配合地剛剛好，但我並不覺得沒了它我不行，畢竟學習、翻譯、寫文案、設計和剪輯，我也可以做，甚至品質更高。\n\n去年年末，我從編程零基礎開始用 AI vibe coding。我提出想法和設計，讓 AI 寫代碼。\n\n我竊喜。因為有了 AI，我可以涉獵自己不懂的領域，甚至不用自己寫一行代碼，就能做出還不錯的 App。不用花費數年親自學習、不用組建或者加入團隊，我一個人就可以相對輕鬆地、幾乎零成本地實現自己的想法。\n\n不過最近我又有了一些擔憂。前段時間，我看到一個帖子，大意是一個 vibe coding 的程式員為了充分利用 Claude code 每隔 5 小時 reset token 的規則，將自己的作息時間也改成了每隔 5 小時睡一次。\n\n初看覺得難以置信，但隔天自我觀察之後发现我同样有这种倾向。\n\n上個月底，我的虛擬卡無法使用了，找了國外的朋友幫我付款。平時我自己都是付 20 刀，朋友地區不同，一個月要 22.5 歐，算下來貴了幾十塊。偏偏這段時間我回國，家裏的網有問題，每次寫代碼要去咖啡館，成本就更高了。\n\n本來我寫 App 只是業餘愛好，每次 3 小時足夠了，但因為覺得這個月成本高要好好利用，往往在咖啡館一坐就是大半天。\n\n既然付了費，不用就是浪費的思維，讓我盡可能想要「壓榨」AI。但為了每天多用幾個小時，搞到自己肩頸也痛，吃飯也不按時，一些其他的學習和生活計畫也被打亂。\n\n到底是誰改變了誰？誰在「壓榨」誰呢？\n\n換個思維，假設時薪是 100 塊，使用 AI 之後可以提升 50% 的效率，那麼一個月不到 200 塊的訂閱費，其實用上幾個小時就已經回本了。\n\n我用 AI 提升效率的初衷是讓它幫我節省時間，去做更多其他領域的探索，有更充沛的時間享受生活，而不是讓自己被它帶節奏。\n\n另一個角度是思考關於獨立性。\n\n我不喜歡社交、不喜歡和其他人協作，我喜歡自己把握標準、審美、進度，所以一度在探索適合一個人獨立做的事情。我寫字、攝影、錄播客，一直到最近開始獨立開發 App，這些我做的不亦樂乎的事情，幾乎都是可以獨立完成的。\n\n正如我前面所說，我沒有電腦和編程背景，雖然邊做邊學的過程中積累了一些基礎知識，但代碼幾乎都是 AI 完成。那麼這件事的獨立性真的有我想像中那麼高嗎？如果哪天 AI 不能為我提供服務了呢？我發現我對它的依賴太強了。\n\n雖然在現代社會中保持絕對的獨立（或者說孤立）是幾乎不可能的，當然我也不以活成原始人為目標，也懂得讓擅長的人做擅長的事的道理，但對某個工具、某個人過度依賴都值得警惕。\n\n我們身處 AI 時代，如何更好地使用它、如何更好地平衡人機關系、如何保持獨立思考和即使沒有 AI 也能讓工作和生活運作的能力，或許需要偶爾停下來好好想想。`,
+                    },
+                  ],
+                },
+                {
+                  id: "fal-13",
+                  title: "減分制 · 加分制",
+                  text: `前些天和朋友聊到「語言自信」的話題，\n我說語言的本質是交流工具，\n和完全不懂中文的外國人用英語溝通，\n我的關注點集中在讓對方聽懂我的意思，\n至於用詞是不是完全準確、語法時態有沒有用對，\n一些無傷大雅的小錯誤，\n根本就零人在意。\n這種狀態下，我和 native speaker 講英語反而更自信。\n\n事實上中國人的英語水準不差，\n雖然確實缺少語言環境，\n但我們在這門學科上投入的時間真的不少，\n最大的問題是心理上很難邁出開口講的這道坎。\n\n我們從小在「減分制」的環境中成長，\n每次試卷是從 100 分往下扣分，\n每次回答完問題老師會指出錯在哪了。\n我們變得害怕犯錯，\n講英語擔心口音不正、用詞不准、語法說錯，\n進入社會更怕自己被審視，\n怕把錯誤、弱點展露在別人面前，\n甚至親密關係中也怕一點性格上瑕不掩瑜的不完美\n會被對方扣大分。\n\n我們習慣了「減分制」的思維，\n把 100 分當做標準，\n得了九十幾分的時候，\n關注點不是從零開始學到了多少東西，\n而總是因為那幾分讓你不完美的錯誤感到失落。\n\n一種讓自己更平和、更自信、更快樂的方式，\n是用「加分制」的思維看待自己和世界。\n不把一切當做理所當然，\n承認自己一路走來所有的微小成長，\n看見別人的改變，哪怕和預期仍有距離。\n\n人生不是一份試卷，\n是一場從零開始積累，\n每一點進步都值得被肯定。`,
+                  images: [],
+                },
+                {
+                  id: "fal-hist",
+                  title: "历史是用来遗忘的",
+                  text: `历史之所以成为历史\n因为它已发生、被记录\n定格在一个确定的时间\n谈论的时候要用过去式\n\n既已有定论 再无法扭转\n莫不如放下频频回望的习惯\n带着经历史塑造的精神、品格和身躯\n掉头拥抱虽不确定但仍可改变的未来\n\n致个人 家庭 民族`,
+                },
+              ],
+            },
+            {
+              id: "mirage",
+              title: "幻境",
+              subTitleDisplay: "意識的<br>漫遊",
+              engTitle: "FANTASY",
+              engIntro: "The Rover of Consciousness",
+              intro:
+                "“當理性暫歇，意識的暗房裡便開始顯影那些奇幻的藍圖與隱喻。這裡是靈感的自留地。”",
+              engDetailIntro:
+                "“When reason rests, the darkroom of consciousness begins to develop those fantastic blueprints and metaphors. This is the reserved ground of inspiration.”",
+              colorClass: "text-indigo-400",
+              content: [
+                {
+                  id: "fan-1",
+                  title: "To the cloud",
+                  text: `我很瘦，但有時食量驚人。有天和朋友吃飯，他們對我面前的“美食陣仗”表示震驚，打趣道：瞧瞧你，這麼瘦小的人，真不知道桌子上這些食物都被你吃到哪去了？！我開玩笑：我把食物上傳到雲端了。\n\n腦子裏突然閃現 You're what you eat。食物不僅是維持身體機能的營養來源，更是記憶、欲望和選擇的投射。於是便有了下麵這個 idea：\n\n每個人都可以擁有一個獨一無二的“雲端胃”，它不再是身體中的物理容器，也是我們的精神檔案庫。這個“雲端胃”有多種維度和用途：\n\n快樂存儲庫： 把喜歡的食物、難忘的味蕾體驗，甚至是路邊攤的治癒瞬間，永久地存儲起來。感到低落的時候，只需登錄“雲端”，就能被這些美好記憶治癒。\n\n欲望克制艙： 追求健康或體型管理的階段很難熬，那就將那些必須克制、需要告別的誘惑美食暫時封存。它們雖然遠離了餐桌，卻保留在記憶中，是對保持自律的一種溫柔提醒。\n\n鄉愁共用站： 將記憶中的家鄉味道和媽媽的拿手菜通通“上傳”。通過分享這些獨家的味覺座標，尋找、鏈接，讓一代人的集體共鳴在雲端被喚醒和傳遞。\n\n對食物的選擇，往往能最真實地體現一個人過往的經歷，以及他對生活的態度。如果我有機會做一個美食主題的藝術節，主題就叫 To the Cloud。`,
+                  images: ["Image/Article/幻境/幻境_story1_pic1.png"],
+                },
+                {
+                  id: "fan-2",
+                  title: "MindDrop",
+                  type: "minddrop",
+                  text: `前些天，朋友向我展示了最新的 iPhone 互傳照片功能：只要兩個設備靈動島的對準，或輕輕並排靠在一起，瞬間就能完成傳輸。\n\n這種無縫的、零摩擦的連接方式讓我心生感慨：如果有個叫 MindDrop 的功能，讓兩個人“碰一下頭”或者“擁抱一下”就能讀懂對方，就該多好。\n\n我們終其一生，都在尋找一種無須過多言語就能讓心意即刻互傳的靈動連接。`,
+                  images: [
+                    "Image/Article/幻境/幻境_story2_pic1.png",
+                    "Image/Article/幻境/幻境_story2_pic2.png",
+                  ],
+                },
+                {
+                  id: "fan-3",
+                  title: "非典型生活",
+                  // 修改要求 6：先横图，再文字，再竖图。
+                  blocks: [
+                    {
+                      type: "image",
+                      src: "Image/Article/幻境/幻境_story3_pic1.png",
+                    },
+                    {
+                      type: "text",
+                      content: `Cabin 10米外是一個酒吧，晚上門庭若市。洗完澡本想早些休息，但是DJ聲太大，頭髮也沒幹，只好出去enjoy。\n\n對面白皮膚，黑皮膚的男男女女，喝酒抽煙聊天，聚集在這個印度洋島國一隅。沒有香巴拉那種狂喜，只是一個平常的夜晚。\n\n酒吧的射燈，像是從陸地的盡頭，借助海浪拍打產生的能量，向天空放大信號，把人類文明的資訊發射給宇宙。\n\n\n我刷過牙了，不想去對面喝酒，於是伴著音樂自娛自樂跳起舞。猛然一個瞬間會想：我是誰？我在哪？我在做什麼？這顯然不是東亞女性的典型生活。但我又想從這樣的非典型裏得到什麼？\n\n\n從露臺上看到一對情侶在沙灘散步。我拍了一張他們的照片，人的邊緣，跑著的狗和海浪都模糊不清，噪點很多，像是印象派的畫。但沙子確是清晰的。\n\n看，運動的有時候比不上相對靜止的。他們很快消失在我的視野。我今晚大概也會走一走。`,
+                    },
+                    {
+                      type: "image",
+                      src: "Image/Article/幻境/幻境_story3_pic2.png",
+                    },
+                  ],
+                },
+                {
+                  id: "fan-4",
+                  title: "彎彎的月亮",
+                  text: `彎彎的月亮\n躺在鬆軟的棉花糖床墊上\n準備上夜班了`,
+                  images: ["Image/Article/幻境/幻境_story4_pic1.png"],
+                },
+                {
+                  id: "fan-5",
+                  title: "小確幸",
+                  text: `地上的柳絮團對我微笑\n不期而遇的小確幸\n讓人相信這個世界在某些時刻\n也是溫柔的`,
+                  images: ["Image/Article/幻境/幻境_story5_pic1.png"],
+                },
+                {
+                  id: "fan-6",
+                  title: "我是一個殺手",
+                  text: `這兩天趕路\n突然發現自己是一個天選殺手\n證據如下：\n\n- 從小寡言少語 性格孤僻\n- 接受多年集中訓練（義務教育）\n- 在眾多競爭對手中殺出一條血路（985 211）\n- 每隔一段時間就換個職業，一路升級打怪（頻繁跳槽）\n- 經常換城市生活，到了新地方重新開始（數字遊民）\n- 經常以新形象 新身份出現（出門在外身份是自己給的）\n- 在新城市踩點，收集情報資訊（壓馬路，做城市地圖）\n- 東西收在一個行李箱裏，說走就走\n- 經常改變 IP，怕被追蹤（VPN）\n- 沒什麼固定的朋友，不愛社交，期待也害怕與人建立連接（當I人過上一種流動性生活）\n- 大部分時候聽老闆的話，只執行不多問（聽甲方爸爸的話）\n- 偶爾會質疑（當甲方爸爸要五彩斑斕的黑）\n- 逐漸覺醒，不想再給組織賣命，追求真正的自由（財務自由 早日退休）`,
+                  images: ["Image/Article/幻境/幻境_story6_pic1.png"],
+                },
+                {
+                  id: "fan-7",
+                  title: "旅行隨想",
+                  text: `突然有了一些關於時間和空間的覺悟。\n\n早上還在乾冷的哈爾濱，在飛機上相對靜止地坐上一天，晚上就到濕熱的清邁了。從一個家回到另一個家。\n\n空間的移動以時間為媒介和條件。在這個運動中，時間永遠t>=0，速度也一樣，s只能>=0。方向是可逆的，但只要發生移動，距離也就是空間的變化自然也是正向的，於是往返是double熱量的消耗，而不是互相抵消。\n\n另一種穿越的情況，看似時間回到了過去，但從現在這一刻直至回到過去的時間點之間的時間t還是>=0，所以我們以為的過去只是紀年數字上的減少，而真正屬於穿越者的時間依然在向前走。速度也是一樣，很早以前聽過只要達到光速就能回到過去的說法，所以要想時間倒流，必要條件是速度無限大，而不是變成負。\n\n從這個意義上說，所謂的時間倒流可能只是空間的方向性發生了逆轉，去到的無非是另一個平行宇宙，那裏的時間和我們之前存在的世界不具有統一性。\n\n同樣地，不存在無法改變的歷史，因為我們並沒有回到原本的空間，只是參與創作了另一個宇宙的新故事。`,
+                  images: ["Image/Article/幻境/幻境_story7_pic1.png"],
+                },
+                {
+                  id: "fan-8",
+                  title: "這個世界有雲端嗎？",
+                  text: `年底了，陸陸續續花了幾天時間，一邊整理一邊把把手機上的相冊和一些工作文檔備份到雲端。似乎只要備份過，就多了一份「不怕找不回當時的回憶」的安心。\n\n12 月 13 號，對我來說也是個有些特別的日子。很多年的這一天，我失去過一位親人。我父親也是三年前的 12 月離開的。\n\n人死了，在我們生活的這個世界上消失了，房子被賣了、喜歡的衣服用來陪葬了，有時候避免睹物思人，生前留下的東西幾乎都送人了。他們存在過的證據漸漸消散，活著的人對他們的念想一直都在，但也沒有那麼頻繁了。\n\n我的手機相冊裏一直都有一個檔夾叫「爸爸媽媽」。這幾年偶爾帶媽媽旅行，拍了不少照片，可是這個檔夾再也沒有我爸的新照片了。我時常惋惜，自己明明那麼喜歡攝影，拍過那麼多陌生人，卻沒借著這個優勢多給家人留下些照片。\n\n晚上我突然想：這個世界會不會有一個巨大的雲端，可以無限量地存儲每天發生的所有故事？哪一天三體人定位到地球，他們會先破解這個雲端的帳號密碼，通過這些雲檔，瞭解地球上的每一個人、每一段經歷。`,
+                  images: ["Image/Article/幻境/幻境_story8_pic1.png"],
+                },
+              ],
+            },
+          ],
+
+          // --- LOGIC ---
+          init() {
+            lucide.createIcons();
+          },
+
+          // Intro
+          startPrism() {
+            this.videoPlaying = true;
+            const v = this.$refs.introVideo;
+            v.muted = false;
+            v.play().catch((e) => this.handleVideoEnd());
+          },
+          handleVideoEnd() {
+            this.videoEnded = true;
+            this.videoPlaying = false;
+            setTimeout(() => {
+              this.introSequenceStarted = true;
+              this.playMathSequence();
+            }, 500);
+          },
+          // Fixed Math Sequence Logic
+          playMathSequence() {
+            this.mathLines.forEach((_, i) =>
+              setTimeout(() => (this.mathStep = i), 800 + i * 800)
+            );
+            // Ensure we reach the state to show the button
+            setTimeout(() => {
+              this.mathStep = this.mathLines.length;
+            }, 800 + this.mathLines.length * 800 + 500);
+          },
+
+          // Trigger Transition
+          triggerEnterTransition() {
+            this.isTransitioning = true;
+            setTimeout(() => {
+              this.scene = "gallery";
+              this.isTransitioning = false;
+            }, 1500); // Wait for animation
+          },
+
+          enterGallery() {
+            // Fallback
+            this.scene = "gallery";
+          },
+
+          // Go Home Logic: returns to intro state but skips video
+          goHome() {
+            this.scene = "intro";
+            this.introSequenceStarted = true;
+            this.videoPlaying = false;
+            this.videoEnded = true;
+            this.mathStep = this.mathLines.length;
+          },
+
+          // Audio
+          toggleAudio(src) {
+            const audio = this.$refs.audioPlayer;
+            if (this.currentAudio === src && this.audioPlaying) {
+              audio.pause();
+              this.audioPlaying = false;
+            } else {
+              audio.src = src;
+              audio.play();
+              this.currentAudio = src;
+              this.audioPlaying = true;
+            }
+          },
+
+          // Navigation
+          openDetail(id) {
+            this.activeZoneId = id;
+            this.activeZoneData = this.zones.find((z) => z.id === id);
+            this.expandedStory = null; // Reset state
+            this.scene = "detail";
+
+            // Auto scroll to top of outline
+            this.$nextTick(() => {
+              const container = this.$refs.detailContainer;
+              const outline = this.$refs.outlineHeader;
+              if (container && outline) {
+                container.scrollTop = 0;
+              }
+            });
+          },
+          backToGallery() {
+            this.triggerFlip(() => {
+              this.scene = "gallery";
+              this.activeZoneId = null;
+              this.expandedStory = null;
+            });
+          },
+          toggleStory(id) {
+            const isExpanding = this.expandedStory !== id;
+
+            this.triggerFlip(() => {
+              this.expandedStory = isExpanding ? id : null;
+
+              if (isExpanding) {
+                this.$nextTick(() => {
+                  const container = this.$refs.detailContainer;
+                  // We can find the element by ID since we'll add IDs to story items
+                  const element = document.getElementById(`story-${id}`);
+                  if (container && element) {
+                    container.scrollTop = 0; // Scroll to top since it replaces outline
+                  }
+                });
+              } else {
+                this.$nextTick(() => {
+                  const container = this.$refs.detailContainer;
+                  if (container) container.scrollTop = 0;
+                });
+              }
+            });
+          },
+          triggerFlip(callback) {
+            this.isFlippingOut = true;
+            setTimeout(() => {
+              callback();
+              this.isFlippingOut = false;
+              this.isFlippingIn = true;
+              setTimeout(() => {
+                this.isFlippingIn = false;
+              }, 400);
+            }, 400);
+          },
+          enterCurator() {
+            this.scene = "curator";
+
+            // Start auto-scroll for curator scene
+            this.$nextTick(() => {
+              const container = this.$refs.curatorContainer;
+              if (!container) return;
+
+              // Clear any existing interval
+              if (this.autoScrollInterval)
+                clearInterval(this.autoScrollInterval);
+
+              container.scrollTop = 0;
+
+              // Auto scroll until bottom, then stop
+              this.autoScrollInterval = setInterval(() => {
+                if (
+                  container.scrollTop <
+                  container.scrollHeight - container.clientHeight
+                ) {
+                  container.scrollTop += 1; // Speed of scroll
+                } else {
+                  clearInterval(this.autoScrollInterval);
+                }
+              }, 40); // 40ms interval for smooth slow scroll
+            });
+          },
+
+          stopAutoScroll() {
+            if (this.autoScrollInterval) {
+              clearInterval(this.autoScrollInterval);
+              this.autoScrollInterval = null;
+            }
+          },
+        };
+      }
+    </script>
+  </body>
+</html>
